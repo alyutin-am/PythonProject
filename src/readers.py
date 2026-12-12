@@ -28,7 +28,7 @@ def read_csv_transactions(file_path: str) -> List[Dict[str, Any]]:
     logger.info(f"Попытка чтения CSV файла: {file_path}")
     try:
         df = pd.read_csv(file_path, sep=';', encoding='utf-8')
-        transactions = df.to_dict(orient='records')
+        transactions: List[Dict[str, Any]] = cast(List[Dict[str, Any]], df.to_dict(orient='records'))
         if not transactions:
             logger.warning(f"CSV файл пуст: {file_path}")
             return []
