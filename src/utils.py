@@ -41,6 +41,8 @@ def get_transactions(operations: str | Path) -> list:
     except FileNotFoundError:
         logger.error("Файл не найден: %s", operations)
         return []
+
+
 def get_transactions_dictionary(file_path: str) -> List[Dict[str, Any]]:
     """A function that loads transactions from a JSON file and returns them as a dictionary."""
     # Path to the file with transactions
