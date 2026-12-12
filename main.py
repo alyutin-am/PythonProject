@@ -86,6 +86,10 @@ def main() -> None:
         description = t.get("description", "")
         from_acc = t.get("from", "")
         to_acc = t.get("to", "")
+        if isinstance(from_acc, float) or str(from_acc).lower() == "nan":
+            from_acc = ""
+        if isinstance(to_acc, float) or str(to_acc).lower() == "nan":
+            to_acc = ""
         accounts_info = ""
         if from_acc and to_acc:
             accounts_info = f"{mask_account_card(str(from_acc))} -> {mask_account_card(str(to_acc))}"
