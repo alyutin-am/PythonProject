@@ -18,7 +18,7 @@ def test_read_csv_transactions_success(mock_read_csv):
         {"id": 1, "amount": 100.0, "currency": "RUB"},
         {"id": 2, "amount": 250.5, "currency": "USD"}
     ]
-    mock_read_csv.assert_called_once_with("fake_path.csv")
+    mock_read_csv.assert_called_once_with("fake_path.csv", sep=';', encoding='utf-8')
 
 
 @patch('src.readers.pd.read_csv')
