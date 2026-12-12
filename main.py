@@ -59,10 +59,16 @@ def main() -> None:
         filtered_data = cast(List[Dict[str, Any]], sort_by_date(filtered_data, sort=reverse_sort))
     rub_choice = get_user_choice("Выводить только рублевые транзакции? Да/Нет: ", ["да", "нет"])
     if rub_choice == "да":
-        filtered_data = [
-            t for t in filtered_data
-            if t.get("operationAmount", {}).get("currency", {}).get("code") == "RUB"
-        ]
+        new_filtered = []
+        for t in filtered_data:
+            if not isinstance(t, dict):
+                continue
+            if "operationAmount" in t and isinstance(t["operationAmount"], dict):
+                if t["operationAmount"].get("currency", {}).get("code") == "RUB":
+                    new_filtered.append(t)
+            elif t.get("currency_code", t.get("currency")) == "RUB":
+                new_filtered.append(t)
+        filtered_data = new_filtered
     search_choice = get_user_choice("Отфильтровать список транзакций по определенному слову в описании? Да/Нет: ",
                                     ["да", "нет"])
     if search_choice == "да":
@@ -74,19 +80,27 @@ def main() -> None:
         return
     print(f"Всего банковских операций в выборке: {len(filtered_data)}\n")
     for t in filtered_data:
-        date = get_date(t.get("date", ""))
+        if not isinstance(t, dict):
+            continue
+        date = get_date(str(t.get("date", "")))
         description = t.get("description", "")
         from_acc = t.get("from", "")
         to_acc = t.get("to", "")
         accounts_info = ""
         if from_acc and to_acc:
-            accounts_info = f"{mask_account_card(from_acc)} -> {mask_account_card(to_acc)}"
+            accounts_info = f"{mask_account_card(str(from_acc))} -> {mask_account_card(str(to_acc))}"
         elif from_acc:
-            accounts_info = mask_account_card(from_acc)
+            accounts_info = mask_account_card(str(from_acc))
         elif to_acc:
-            accounts_info = mask_account_card(to_acc)
-        amount = t.get("operationAmount", {}).get("amount", "0")
-        currency = t.get("operationAmount", {}).get("currency", {}).get("name", "")
+            accounts_info = mask_account_card(str(to_acc))
+        amount = "0"
+        currency = ""
+        if "operationAmount" in t and isinstance(t["operationAmount"], dict):
+            amount = str(t["operationAmount"].get("amount", "0"))
+            currency = str(t["operationAmount"].get("currency", {}).get("name", ""))
+        else:
+            amount = str(t.get("amount", "0"))
+            currency = str(t.get("currency_name", t.get("currency", "")))
         print(f"{date} {description}")
         if accounts_info:
             print(accounts_info)
